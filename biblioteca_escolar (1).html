@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca Escolar INCOA — Catálogo</title>
+<style>
+  :root{
+    --azul-oscuro:#0b2d5b;
+    --azul:#14458c;
+    --azul-medio:#1f5fa8;
+    --azul-claro:#eaf1fb;
+    --azul-claro2:#dce8f9;
+    --blanco:#ffffff;
+    --texto:#243349;
+    --texto-suave:#5b6b85;
+    --linea:#c9d9ef;
+    --rojo-acento:#b3202c;
+    --verde-ok:#1f7a4d;
+
+    --c-historia:#0b2d5b;
+    --c-poesia:#1f5fa8;
+    --c-ciencia:#14458c;
+    --c-tecnologia:#2f72b8;
+    --c-cultura:#163f73;
+    --c-cuentos:#3a6ea5;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    background:var(--azul-claro);
+    color:var(--texto);
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  /* ---------- Encabezado ---------- */
+  header.hero{
+    background: linear-gradient(180deg, var(--azul-oscuro), var(--azul));
+    color:#fff;
+    padding:28px 24px 0;
+  }
+
+  .hero-top{
+    max-width:1100px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  .hero-top img{
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    background:#fff;
+    padding:3px;
+  }
+
+  .hero-textos h1{
+    margin:0 0 4px;
+    font-size:26px;
+    font-weight:400;
+    letter-spacing:0.3px;
+  }
+
+  .hero-textos p{
+    margin:0;
+    font-size:13.5px;
+    font-style:italic;
+    color:#cfe0f7;
+  }
+
+  .stats{
+    display:flex;
+    gap:30px;
+    margin:22px auto 0;
+    max-width:1100px;
+    flex-wrap:wrap;
+  }
+
+  .stats div{ text-align:left; }
+  .stats strong{ display:block; font-size:21px; font-family:'Courier New',monospace; color:#fff; }
+  .stats span{ font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:#a9c4e8; }
+
+  /* ---------- Pestañas ---------- */
+  nav.tabs{
+    max-width:1100px;
+    margin:24px auto 0;
+    display:flex;
+    gap:4px;
+  }
+
+  .tab-btn{
+    font-family: Georgia, serif;
+    font-size:14px;
+    border:none;
+    background:rgba(255,255,255,0.08);
+    color:#dce8f9;
+    padding:12px 22px;
+    border-radius:8px 8px 0 0;
+    cursor:pointer;
+  }
+
+  .tab-btn.activo{
+    background:var(--azul-claro);
+    color:var(--azul-oscuro);
+    font-weight:bold;
+  }
+
+  /* ---------- Contenido general ---------- */
+  main, .vista{
+    max-width:1100px;
+    margin:0 auto;
+    padding:30px 20px 70px;
+  }
+
+  .vista{ display:none; }
+  .vista.activa{ display:block; }
+
+  /* ---------- Buscador y filtros ---------- */
+  .barra-busqueda{
+    background:var(--blanco);
+    border:1px solid var(--linea);
+    border-radius:8px;
+    box-shadow:0 3px 10px rgba(11,45,91,0.07);
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:16px;
+  }
+
+  .barra-busqueda input{
+    flex:1;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-family:Georgia, serif;
+    font-size:15px;
+    color:var(--texto);
+  }
+
+  .barra-busqueda .lupa{ color:var(--texto-suave); font-family:'Courier New',monospace; }
+
+  nav.filtros{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:30px;
+  }
+
+  nav.filtros button{
+    font-family:Georgia, serif;
+    font-size:13.5px;
+    border:1px solid var(--linea);
+    background:var(--blanco);
+    color:var(--texto-suave);
+    padding:8px 18px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:0.15s;
+  }
+
+  nav.filtros button:hover{ border-color:var(--azul-medio); color:var(--azul-medio); }
+
+  nav.filtros button.activo{
+    background:var(--azul-medio);
+    border-color:var(--azul-medio);
+    color:#fff;
+  }
+
+  /* ---------- Catálogo ---------- */
+  section.categoria{ margin-bottom:42px; }
+
+  .titulo-categoria{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:16px;
+    border-bottom:2px solid var(--linea);
+    padding-bottom:8px;
+  }
+
+  .titulo-categoria h2{
+    margin:0;
+    font-size:20px;
+    font-weight:400;
+    color:var(--azul-oscuro);
+  }
+
+  .titulo-categoria .conteo{
+    font-family:'Courier New', monospace;
+    font-size:12px;
+    color:var(--texto-suave);
+  }
+
+  .grid-libros{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
+    gap:18px;
+  }
+
+  .ficha-libro{
+    background:var(--blanco);
+    border:1px solid var(--linea);
+    border-radius:6px;
+    padding:18px 16px 16px;
+    display:flex;
+    flex-direction:column;
+    min-height:250px;
+    transition:transform 0.15s, box-shadow 0.15s;
+  }
+
+  .ficha-libro:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 16px rgba(11,45,91,0.12);
+  }
+
+  .clasificacion{
+    font-family:'Courier New', monospace;
+    font-size:10.5px;
+    color:var(--texto-suave);
+    margin-bottom:10px;
+  }
+
+  .ficha-libro h3{ margin:0 0 4px; font-size:15px; line-height:1.3; color:var(--azul-oscuro); }
+  .ficha-libro .autor{ font-size:12.5px; font-style:italic; color:var(--texto-suave); margin-bottom:10px; }
+  .ficha-libro .resumen{ font-size:12.5px; line-height:1.55; color:var(--texto-suave); flex:1; }
+
+  .pie-ficha{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px dashed var(--linea);
+  }
+
+  .etiqueta-categoria{
+    font-family:'Courier New', monospace;
+    font-size:9.5px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    padding:3px 8px;
+    border-radius:3px;
+    color:#fff;
+  }
+
+  [data-categoria="historia"] .etiqueta-categoria{ background:var(--c-historia); }
+  [data-categoria="poesia"] .etiqueta-categoria{ background:var(--c-poesia); }
+  [data-categoria="ciencia"] .etiqueta-categoria{ background:var(--c-ciencia); }
+  [data-categoria="tecnologia"] .etiqueta-categoria{ background:var(--c-tecnologia); }
+  [data-categoria="cultura"] .etiqueta-categoria{ background:var(--c-cultura); }
+  [data-categoria="cuentos"] .etiqueta-categoria{ background:var(--c-cuentos); }
+
+  .btn-accion{
+    width:100%;
+    margin-top:12px;
+    padding:9px 0;
+    border:none;
+    border-radius:5px;
+    font-family:Georgia, serif;
+    font-size:13px;
+    cursor:pointer;
+    background:var(--azul-medio);
+    color:#fff;
+  }
+
+  .btn-accion:hover{ background:var(--azul-oscuro); }
+
+  .btn-accion[disabled]{
+    background:var(--azul-claro2);
+    color:var(--texto-suave);
+    cursor:not-allowed;
+  }
+
+  .estado-prestado{
+    font-size:10.5px;
+    font-family:'Courier New', monospace;
+    color:var(--rojo-acento);
+  }
+
+  .estado-disponible{
+    font-size:10.5px;
+    font-family:'Courier New', monospace;
+    color:var(--verde-ok);
+  }
+
+  .vacio{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--texto-suave);
+    font-style:italic;
+  }
+
+  /* ---------- Mis préstamos ---------- */
+  .lista-prestamos{ display:flex; flex-direction:column; gap:14px; }
+
+  .tarjeta-prestamo{
+    background:var(--blanco);
+    border:1px solid var(--linea);
+    border-left:4px solid var(--azul-medio);
+    border-radius:0 6px 6px 0;
+    padding:16px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+
+  .tarjeta-prestamo .info h3{ margin:0 0 3px; font-size:15.5px; color:var(--azul-oscuro); }
+  .tarjeta-prestamo .info p{ margin:2px 0; font-size:12.5px; color:var(--texto-suave); }
+  .tarjeta-prestamo .codigo{ font-family:'Courier New', monospace; font-size:11.5px; color:var(--azul-medio); }
+
+  .btn-devolver{
+    padding:8px 18px;
+    border:1px solid var(--rojo-acento);
+    background:#fff;
+    color:var(--rojo-acento);
+    border-radius:5px;
+    font-family:Georgia, serif;
+    font-size:13px;
+    cursor:pointer;
+  }
+
+  .btn-devolver:hover{ background:var(--rojo-acento); color:#fff; }
+
+  /* ---------- Panel bibliotecario ---------- */
+  h2.titulo-panel{ font-size:22px; color:var(--azul-oscuro); font-weight:400; margin:0 0 20px; }
+  h3.subtitulo-panel{ font-size:16px; color:var(--azul-oscuro); font-weight:400; margin:36px 0 16px; border-top:1px solid var(--linea); padding-top:24px; }
+
+  .reporte-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+    gap:14px;
+  }
+
+  .reporte-tarjeta{
+    background:var(--blanco);
+    border:1px solid var(--linea);
+    border-radius:8px;
+    padding:16px;
+    text-align:center;
+  }
+
+  .reporte-tarjeta strong{ display:block; font-size:26px; color:var(--azul-oscuro); font-family:'Courier New',monospace; }
+  .reporte-tarjeta span{ font-size:11px; color:var(--texto-suave); text-transform:uppercase; letter-spacing:0.5px; }
+
+  .reporte-tarjeta.global{ background:var(--azul-oscuro); border-color:var(--azul-oscuro); }
+  .reporte-tarjeta.global strong, .reporte-tarjeta.global span{ color:#fff; }
+
+  form#formAgregar{
+    background:var(--blanco);
+    border:1px solid var(--linea);
+    border-radius:8px;
+    padding:24px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+
+  form#formAgregar .campo{ display:flex; flex-direction:column; gap:6px; }
+  form#formAgregar .campo.full{ grid-column:1 / -1; }
+
+  form#formAgregar label{ font-size:12.5px; color:var(--texto-suave); }
+
+  form#formAgregar input, form#formAgregar select, form#formAgregar textarea{
+    border:1px solid var(--linea);
+    border-radius:5px;
+    padding:9px 10px;
+    font-family:Georgia, serif;
+    font-size:14px;
+    color:var(--texto);
+  }
+
+  form#formAgregar button{
+    grid-column:1 / -1;
+    background:var(--azul-medio);
+    color:#fff;
+    border:none;
+    border-radius:5px;
+    padding:11px 0;
+    font-family:Georgia, serif;
+    font-size:14.5px;
+    cursor:pointer;
+  }
+
+  form#formAgregar button:hover{ background:var(--azul-oscuro); }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(11,45,91,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+  }
+
+  .modal-overlay.oculto{ display:none; }
+
+  .modal{
+    background:#fff;
+    border-radius:8px;
+    padding:26px;
+    width:90%;
+    max-width:380px;
+  }
+
+  .modal h3{ margin:0 0 14px; color:var(--azul-oscuro); font-size:18px; }
+  .modal p{ font-size:13.5px; color:var(--texto-suave); margin:0 0 10px; }
+  .modal input{
+    width:100%;
+    border:1px solid var(--linea);
+    border-radius:5px;
+    padding:9px 10px;
+    font-family:Georgia, serif;
+    font-size:14px;
+    margin-bottom:6px;
+  }
+  .modal .error{ color:var(--rojo-acento); font-size:12px; display:none; margin-bottom:8px; }
+
+  .modal-acciones{ display:flex; justify-content:flex-end; gap:10px; margin-top:14px; }
+
+  .modal-acciones button{
+    border:none;
+    border-radius:5px;
+    padding:9px 18px;
+    font-family:Georgia, serif;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+
+  #modalCancelar{ background:var(--azul-claro); color:var(--texto-suave); }
+  #modalConfirmar{ background:var(--azul-medio); color:#fff; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    background:var(--azul-oscuro);
+    color:#fff;
+    padding:14px 20px;
+    border-radius:6px;
+    font-size:13.5px;
+    max-width:320px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    z-index:60;
+  }
+
+  .toast.oculto{ display:none; }
+
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:var(--texto-suave);
+    border-top:1px solid var(--linea);
+    padding:20px;
+    font-family:'Courier New', monospace;
+    background:var(--blanco);
+  }
+
+  @media (max-width:680px){
+    form#formAgregar{ grid-template-columns:1fr; }
+    .hero-top img{ width:50px; height:50px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-top">
+    <img src="data:image/webp;base64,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" alt="Escudo del Instituto Nacional de la Colonia Ciudad Obrera de Apopa">
+    <div class="hero-textos">
+      <h1>Biblioteca Escolar INCOA</h1>
+      <p>Instituto Nacional de la Colonia Ciudad Obrera de Apopa — Catálogo y préstamos</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div><strong id="statTotal">30</strong><span>Libros</span></div>
+    <div><strong id="statDisponibles">30</strong><span>Disponibles</span></div>
+    <div><strong id="statPrestados">0</strong><span>Prestados</span></div>
+    <div><strong>6</strong><span>Categorías</span></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn activo" data-tab="catalogo">Catálogo</button>
+    <button class="tab-btn" data-tab="prestamos">Mis préstamos</button>
+    <button class="tab-btn" data-tab="bibliotecario">Panel del bibliotecario</button>
+  </nav>
+</header>
+
+<section id="vista-catalogo" class="vista activa">
+  <div class="barra-busqueda">
+    <span class="lupa">⌕</span>
+    <input id="buscador" type="text" placeholder="Buscar por título o autor...">
+  </div>
+  <nav class="filtros" id="filtros">
+    <button class="activo" data-filtro="todos">Todos</button>
+    <button data-filtro="historia">Historia</button>
+    <button data-filtro="poesia">Poesía</button>
+    <button data-filtro="ciencia">Ciencia</button>
+    <button data-filtro="tecnologia">Tecnología</button>
+    <button data-filtro="cultura">Cultura</button>
+    <button data-filtro="cuentos">Cuentos</button>
+  </nav>
+  <div id="catalogo"></div>
+  <p class="vacio" id="mensajeVacio" style="display:none;">No se encontraron libros con ese criterio de búsqueda.</p>
+</section>
+
+<section id="vista-prestamos" class="vista">
+  <h2 class="titulo-panel">Mis préstamos activos</h2>
+  <div class="lista-prestamos" id="listaPrestamos"></div>
+  <p class="vacio" id="sinPrestamos">Todavía no has solicitado ningún libro. Ve al catálogo y presiona "Solicitar préstamo".</p>
+</section>
+
+<section id="vista-bibliotecario" class="vista">
+  <h2 class="titulo-panel">Panel del bibliotecario</h2>
+  <div class="reporte-grid" id="reporte"></div>
+
+  <h3 class="subtitulo-panel">Actualizar catálogo — agregar nuevo libro</h3>
+  <form id="formAgregar">
+    <div class="campo">
+      <label for="campoTitulo">Título</label>
+      <input id="campoTitulo" type="text" required>
+    </div>
+    <div class="campo">
+      <label for="campoAutor">Autor</label>
+      <input id="campoAutor" type="text" required>
+    </div>
+    <div class="campo">
+      <label for="campoCategoria">Categoría</label>
+      <select id="campoCategoria">
+        <option value="historia">Historia</option>
+        <option value="poesia">Poesía</option>
+        <option value="ciencia">Ciencia</option>
+        <option value="tecnologia">Tecnología</option>
+        <option value="cultura">Cultura</option>
+        <option value="cuentos">Cuentos</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="campoCodigo">Código de clasificación (opcional)</label>
+      <input id="campoCodigo" type="text" placeholder="Ej. 861 ABC">
+    </div>
+    <div class="campo full">
+      <label for="campoResumen">Resumen breve</label>
+      <textarea id="campoResumen" rows="2" placeholder="Una oración que describa el libro"></textarea>
+    </div>
+    <button type="submit">Agregar libro al catálogo</button>
+  </form>
+</section>
+
+<div id="modalOverlay" class="modal-overlay oculto">
+  <div class="modal">
+    <h3 id="modalTitulo">Solicitar préstamo</h3>
+    <div id="modalCuerpo"></div>
+    <div class="modal-acciones">
+      <button id="modalCancelar">Cancelar</button>
+      <button id="modalConfirmar">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast oculto"></div>
+
+<footer>
+  Instituto Nacional de la Colonia Ciudad Obrera de Apopa
+</footer>
+
+<script>
+let libros = [
+  // Historia
+  {cat:"historia", nombre:"Historia", codigo:"909.83 HAR", titulo:"Sapiens: De animales a dioses", autor:"Yuval Noah Harari", resumen:"Recorre la evolución del ser humano desde la prehistoria hasta la era moderna."},
+  {cat:"historia", nombre:"Historia", codigo:"940.53 FRA", titulo:"El diario de Ana Frank", autor:"Ana Frank", resumen:"Relata en primera persona la vida de una joven judía escondida durante la Segunda Guerra Mundial."},
+  {cat:"historia", nombre:"Historia", codigo:"980 GAL", titulo:"Las venas abiertas de América Latina", autor:"Eduardo Galeano", resumen:"Examina cinco siglos de explotación económica en la región latinoamericana."},
+  {cat:"historia", nombre:"Historia", codigo:"955 SAT", titulo:"Persépolis", autor:"Marjane Satrapi", resumen:"Narra en formato de novela gráfica su infancia durante la revolución iraní."},
+  {cat:"historia", nombre:"Historia", codigo:"940.54 HER", titulo:"Hiroshima", autor:"John Hersey", resumen:"Relata el testimonio de seis sobrevivientes tras el bombardeo atómico de 1945."},
+
+  // Poesía
+  {cat:"poesia", nombre:"Poesía", codigo:"861 NER", titulo:"Veinte poemas de amor y una canción desesperada", autor:"Pablo Neruda", resumen:"Reúne versos juveniles sobre el amor y la melancolía."},
+  {cat:"poesia", nombre:"Poesía", codigo:"861 GAR", titulo:"Poeta en Nueva York", autor:"Federico García Lorca", resumen:"Refleja las impresiones del poeta español durante su estancia en Estados Unidos."},
+  {cat:"poesia", nombre:"Poesía", codigo:"861 NER2", titulo:"Cien sonetos de amor", autor:"Pablo Neruda", resumen:"Una colección de sonetos dedicados al amor en sus distintas etapas."},
+  {cat:"poesia", nombre:"Poesía", codigo:"861 BEC", titulo:"Rimas", autor:"Gustavo Adolfo Bécquer", resumen:"Colección de poemas breves sobre el amor, la naturaleza y la melancolía."},
+  {cat:"poesia", nombre:"Poesía", codigo:"861 PAZ", titulo:"Antología poética", autor:"Octavio Paz", resumen:"Recopila parte de la obra poética del escritor mexicano."},
+
+  // Ciencia
+  {cat:"ciencia", nombre:"Ciencia", codigo:"530 HAW", titulo:"Una breve historia del tiempo", autor:"Stephen Hawking", resumen:"Explica conceptos de cosmología como el origen y la naturaleza del universo."},
+  {cat:"ciencia", nombre:"Ciencia", codigo:"520 SAG", titulo:"Cosmos", autor:"Carl Sagan", resumen:"Presenta un recorrido por la astronomía y el lugar del ser humano en el universo."},
+  {cat:"ciencia", nombre:"Ciencia", codigo:"576.8 DAR", titulo:"El origen de las especies", autor:"Charles Darwin", resumen:"Plantea la teoría de la evolución mediante la selección natural."},
+  {cat:"ciencia", nombre:"Ciencia", codigo:"576 DAW", titulo:"El gen egoísta", autor:"Richard Dawkins", resumen:"Propone una visión de la evolución centrada en la perspectiva del gen."},
+  {cat:"ciencia", nombre:"Ciencia", codigo:"500 BRY", titulo:"Una breve historia de casi todo", autor:"Bill Bryson", resumen:"Explica de forma sencilla y amena los grandes descubrimientos de la ciencia."},
+
+  // Tecnología
+  {cat:"tecnologia", nombre:"Tecnología", codigo:"303.48 SCH", titulo:"La cuarta revolución industrial", autor:"Klaus Schwab", resumen:"Analiza cómo la digitalización transforma la economía y la sociedad."},
+  {cat:"tecnologia", nombre:"Tecnología", codigo:"006.3 BOS", titulo:"Superinteligencia", autor:"Nick Bostrom", resumen:"Reflexiona sobre los riesgos y posibilidades de una inteligencia artificial avanzada."},
+  {cat:"tecnologia", nombre:"Tecnología", codigo:"601 KUR", titulo:"La singularidad está cerca", autor:"Ray Kurzweil", resumen:"Plantea un futuro donde la tecnología y la biología humana convergen."},
+  {cat:"tecnologia", nombre:"Tecnología", codigo:"338 ISA2", titulo:"Los innovadores", autor:"Walter Isaacson", resumen:"Cuenta la historia de los inventores y visionarios que crearon la revolución digital."},
+  {cat:"tecnologia", nombre:"Tecnología", codigo:"338 ISA", titulo:"Steve Jobs", autor:"Walter Isaacson", resumen:"Biografía del cofundador de Apple y su impacto en la tecnología moderna."},
+
+  // Cultura
+  {cat:"cultura", nombre:"Cultura", codigo:"305 PAZ", titulo:"El laberinto de la soledad", autor:"Octavio Paz", resumen:"Ensayo sobre la identidad y el carácter del mexicano."},
+  {cat:"cultura", nombre:"Cultura", codigo:"355 SUN", titulo:"El arte de la guerra", autor:"Sun Tzu", resumen:"Tratado clásico chino sobre estrategia, liderazgo y toma de decisiones."},
+  {cat:"cultura", nombre:"Cultura", codigo:"982 SAR", titulo:"Facundo: Civilización y barbarie", autor:"Domingo F. Sarmiento", resumen:"Examina el conflicto entre tradición y modernidad en la Argentina del siglo XIX."},
+  {cat:"cultura", nombre:"Cultura", codigo:"909 HUN", titulo:"El choque de civilizaciones", autor:"Samuel Huntington", resumen:"Analiza los conflictos culturales entre las grandes civilizaciones del mundo."},
+  {cat:"cultura", nombre:"Cultura", codigo:"303 SAI", titulo:"Orientalismo", autor:"Edward Said", resumen:"Cuestiona la forma en que Occidente ha representado a Oriente."},
+
+  // Cuentos
+  {cat:"cuentos", nombre:"Cuentos", codigo:"863 BOR", titulo:"Ficciones", autor:"Jorge Luis Borges", resumen:"Reúne relatos breves que combinan filosofía, laberintos y realidades alternas."},
+  {cat:"cuentos", nombre:"Cuentos", codigo:"863 QUI", titulo:"Cuentos de amor, de locura y de muerte", autor:"Horacio Quiroga", resumen:"Conjunto de relatos sobre la naturaleza, el peligro y la fragilidad humana."},
+  {cat:"cuentos", nombre:"Cuentos", codigo:"863 RUL", titulo:"El llano en llamas", autor:"Juan Rulfo", resumen:"Retrata la vida rural mexicana marcada por la violencia y la pobreza."},
+  {cat:"cuentos", nombre:"Cuentos", codigo:"863 COR", titulo:"Bestiario", autor:"Julio Cortázar", resumen:"Colección de cuentos donde lo cotidiano se mezcla con lo fantástico."},
+  {cat:"cuentos", nombre:"Cuentos", codigo:"863 GAR", titulo:"Los funerales de la Mamá Grande", autor:"Gabriel García Márquez", resumen:"Reúne relatos ambientados en pueblos imaginarios del Caribe colombiano."},
+];
+
+// Asignar id único a cada libro
+libros.forEach((l, i) => l.id = i);
+
+const nombresCategoria = { historia:"Historia", poesia:"Poesía", ciencia:"Ciencia", tecnologia:"Tecnología", cultura:"Cultura", cuentos:"Cuentos" };
+const ordenCategorias = ["historia","poesia","ciencia","tecnologia","cultura","cuentos"];
+
+let prestamos = [];       // {idPrestamo, libroId, titulo, autor, nombreEstudiante, codigo, fechaPrestamo, fechaDevolucion}
+let prestados = new Set(); // ids de libros actualmente prestados
+let contadorPrestamo = 1;
+
+const catalogo = document.getElementById("catalogo");
+const filtros = document.getElementById("filtros");
+const buscador = document.getElementById("buscador");
+const mensajeVacio = document.getElementById("mensajeVacio");
+let filtroActivo = "todos";
+
+/* ---------- Render catálogo ---------- */
+function renderizarCatalogo(){
+  const texto = buscador.value.trim().toLowerCase();
+  catalogo.innerHTML = "";
+  let totalVisible = 0;
+
+  ordenCategorias.forEach(cat => {
+    if(filtroActivo !== "todos" && filtroActivo !== cat) return;
+
+    const librosCategoria = libros.filter(l =>
+      l.cat === cat &&
+      (l.titulo.toLowerCase().includes(texto) || l.autor.toLowerCase().includes(texto))
+    );
+
+    if(librosCategoria.length === 0) return;
+    totalVisible += librosCategoria.length;
+
+    const seccion = document.createElement("section");
+    seccion.className = "categoria";
+
+    const tituloCat = document.createElement("div");
+    tituloCat.className = "titulo-categoria";
+    tituloCat.innerHTML = `<h2>${nombresCategoria[cat]}</h2><span class="conteo">${librosCategoria.length} título(s)</span>`;
+    seccion.appendChild(tituloCat);
+
+    const grid = document.createElement("div");
+    grid.className = "grid-libros";
+
+    librosCategoria.forEach(libro => {
+      const prestado = prestados.has(libro.id);
+      const ficha = document.createElement("article");
+      ficha.className = "ficha-libro";
+      ficha.setAttribute("data-categoria", libro.cat);
+      ficha.innerHTML = `
+        <div class="clasificacion">${libro.codigo}</div>
+        <h3>${libro.titulo}</h3>
+        <div class="autor">${libro.autor}</div>
+        <div class="resumen">${libro.resumen}</div>
+        <div class="pie-ficha">
+          <span class="etiqueta-categoria">${nombresCategoria[libro.cat]}</span>
+          <span class="${prestado ? 'estado-prestado' : 'estado-disponible'}">${prestado ? '● Prestado' : '● Disponible'}</span>
+        </div>
+        <button class="btn-accion" ${prestado ? 'disabled' : ''} onclick="abrirModalSolicitud(${libro.id})">
+          ${prestado ? 'No disponible' : 'Solicitar préstamo'}
+        </button>
+      `;
+      grid.appendChild(ficha);
+    });
+
+    seccion.appendChild(grid);
+    catalogo.appendChild(seccion);
+  });
+
+  mensajeVacio.style.display = totalVisible === 0 ? "block" : "none";
+  actualizarEstadisticas();
+}
+
+filtros.addEventListener("click", (e) => {
+  if(e.target.tagName !== "BUTTON") return;
+  filtros.querySelectorAll("button").forEach(b => b.classList.remove("activo"));
+  e.target.classList.add("activo");
+  filtroActivo = e.target.dataset.filtro;
+  renderizarCatalogo();
+});
+buscador.addEventListener("input", renderizarCatalogo);
+
+/* ---------- Pestañas ---------- */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("activo"));
+    document.querySelectorAll(".vista").forEach(v => v.classList.remove("activa"));
+    btn.classList.add("activo");
+    document.getElementById("vista-" + btn.dataset.tab).classList.add("activa");
+    if(btn.dataset.tab === "bibliotecario") renderizarReporte();
+    if(btn.dataset.tab === "prestamos") renderizarPrestamos();
+  });
+});
+
+/* ---------- Modal genérico ---------- */
+const modalOverlay = document.getElementById("modalOverlay");
+const modalTitulo = document.getElementById("modalTitulo");
+const modalCuerpo = document.getElementById("modalCuerpo");
+const modalConfirmar = document.getElementById("modalConfirmar");
+const modalCancelar = document.getElementById("modalCancelar");
+
+function cerrarModal(){ modalOverlay.classList.add("oculto"); }
+modalCancelar.addEventListener("click", cerrarModal);
+
+let libroEnSolicitud = null;
+
+function abrirModalSolicitud(libroId){
+  libroEnSolicitud = libros.find(l => l.id === libroId);
+  if(!libroEnSolicitud || prestados.has(libroId)) return;
+
+  modalTitulo.textContent = "Solicitar préstamo";
+  modalCuerpo.innerHTML = `
+    <p><strong>${libroEnSolicitud.titulo}</strong><br>${libroEnSolicitud.autor}</p>
+    <label style="font-size:12.5px;color:var(--texto-suave)">Nombre del estudiante</label>
+    <input id="campoNombreEstudiante" type="text" placeholder="Escribe tu nombre completo">
+    <div class="error" id="errorNombre">Por favor escribe tu nombre para continuar.</div>
+  `;
+  modalConfirmar.textContent = "Confirmar préstamo";
+  modalConfirmar.onclick = confirmarSolicitud;
+  modalOverlay.classList.remove("oculto");
+}
+
+function confirmarSolicitud(){
+  const nombre = document.getElementById("campoNombreEstudiante").value.trim();
+  if(nombre === ""){
+    document.getElementById("errorNombre").style.display = "block";
+    return;
+  }
+
+  const codigo = "P-" + String(contadorPrestamo++).padStart(4, "0");
+  const hoy = new Date();
+  const devolucion = new Date(hoy);
+  devolucion.setDate(devolucion.getDate() + 7);
+  const formato = d => d.toLocaleDateString("es-SV", {day:"2-digit", month:"2-digit", year:"numeric"});
+
+  prestamos.push({
+    idPrestamo: codigo,
+    libroId: libroEnSolicitud.id,
+    titulo: libroEnSolicitud.titulo,
+    autor: libroEnSolicitud.autor,
+    nombreEstudiante: nombre,
+    fechaPrestamo: formato(hoy),
+    fechaDevolucion: formato(devolucion),
+    fechaDevolucionRaw: devolucion
+  });
+  prestados.add(libroEnSolicitud.id);
+
+  cerrarModal();
+  mostrarToast(`Comprobante ${codigo} — préstamo registrado. Fecha límite de devolución: ${formato(devolucion)}.`);
+  renderizarCatalogo();
+  renderizarPrestamos();
+}
+
+/* ---------- Mis préstamos ---------- */
+function renderizarPrestamos(){
+  const lista = document.getElementById("listaPrestamos");
+  const sinPrestamos = document.getElementById("sinPrestamos");
+  lista.innerHTML = "";
+
+  if(prestamos.length === 0){
+    sinPrestamos.style.display = "block";
+    return;
+  }
+  sinPrestamos.style.display = "none";
+
+  prestamos.forEach(p => {
+    const hoy = new Date();
+    hoy.setHours(0,0,0,0);
+    const limite = new Date(p.fechaDevolucionRaw);
+    limite.setHours(0,0,0,0);
+    const diffDias = Math.round((limite - hoy) / (1000*60*60*24));
+
+    let estadoHTML;
+    if(diffDias < 0){
+      estadoHTML = `<p class="codigo" style="color:var(--rojo-acento)">Vencido hace ${Math.abs(diffDias)} día(s)</p>`;
+    } else if(diffDias === 0){
+      estadoHTML = `<p class="codigo" style="color:var(--rojo-acento)">Vence hoy</p>`;
+    } else {
+      estadoHTML = `<p class="codigo">Quedan ${diffDias} día(s) para devolverlo</p>`;
+    }
+
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "tarjeta-prestamo";
+    tarjeta.innerHTML = `
+      <div class="info">
+        <h3>${p.titulo}</h3>
+        <p>${p.autor} — Solicitado por: ${p.nombreEstudiante}</p>
+        <p class="codigo">Comprobante: ${p.idPrestamo} · Devolución antes del ${p.fechaDevolucion}</p>
+        ${estadoHTML}
+      </div>
+      <button class="btn-devolver" onclick="abrirModalDevolucion('${p.idPrestamo}')">Devolver libro</button>
+    `;
+    lista.appendChild(tarjeta);
+  });
+}
+
+function abrirModalDevolucion(idPrestamo){
+  const prestamo = prestamos.find(p => p.idPrestamo === idPrestamo);
+  if(!prestamo) return;
+
+  modalTitulo.textContent = "Confirmar devolución";
+  modalCuerpo.innerHTML = `
+    <p><strong>${prestamo.titulo}</strong><br>${prestamo.autor}</p>
+    <p>Comprobante ${prestamo.idPrestamo} — solicitado por ${prestamo.nombreEstudiante}.</p>
+    <p>¿Confirmas que ya terminaste de usar este libro y deseas registrarlo como devuelto?</p>
+  `;
+  modalConfirmar.textContent = "Sí, devolver";
+  modalConfirmar.onclick = () => {
+    devolverPrestamo(idPrestamo);
+    cerrarModal();
+  };
+  modalOverlay.classList.remove("oculto");
+}
+
+function devolverPrestamo(idPrestamo){
+  const indice = prestamos.findIndex(p => p.idPrestamo === idPrestamo);
+  if(indice === -1) return;
+  const prestamo = prestamos[indice];
+  prestados.delete(prestamo.libroId);
+  prestamos.splice(indice, 1);
+
+  mostrarToast(`Devolución registrada para "${prestamo.titulo}". ¡Gracias por devolverlo a tiempo!`);
+  renderizarPrestamos();
+  renderizarCatalogo();
+}
+
+/* ---------- Panel del bibliotecario ---------- */
+function renderizarReporte(){
+  const reporte = document.getElementById("reporte");
+  const totalLibros = libros.length;
+  const totalPrestados = prestamos.length;
+  const totalDisponibles = totalLibros - totalPrestados;
+
+  let html = `
+    <div class="reporte-tarjeta global"><strong>${totalLibros}</strong><span>Libros totales</span></div>
+    <div class="reporte-tarjeta global"><strong>${totalDisponibles}</strong><span>Disponibles</span></div>
+    <div class="reporte-tarjeta global"><strong>${totalPrestados}</strong><span>Prestados</span></div>
+  `;
+
+  ordenCategorias.forEach(cat => {
+    const enCategoria = libros.filter(l => l.cat === cat).length;
+    html += `<div class="reporte-tarjeta"><strong>${enCategoria}</strong><span>${nombresCategoria[cat]}</span></div>`;
+  });
+
+  reporte.innerHTML = html;
+}
+
+document.getElementById("formAgregar").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const titulo = document.getElementById("campoTitulo").value.trim();
+  const autor = document.getElementById("campoAutor").value.trim();
+  const cat = document.getElementById("campoCategoria").value;
+  let codigo = document.getElementById("campoCodigo").value.trim();
+  const resumen = document.getElementById("campoResumen").value.trim() || "Sin descripción registrada.";
+
+  if(titulo === "" || autor === "") return;
+  if(codigo === "") codigo = "S/C";
+
+  const nuevoLibro = { id: libros.length, cat, nombre: nombresCategoria[cat], codigo, titulo, autor, resumen };
+  libros.push(nuevoLibro);
+
+  e.target.reset();
+  mostrarToast(`"${titulo}" fue agregado al catálogo en la categoría ${nombresCategoria[cat]}.`);
+  renderizarCatalogo();
+  renderizarReporte();
+});
+
+/* ---------- Estadísticas del encabezado ---------- */
+function actualizarEstadisticas(){
+  document.getElementById("statTotal").textContent = libros.length;
+  document.getElementById("statPrestados").textContent = prestados.size;
+  document.getElementById("statDisponibles").textContent = libros.length - prestados.size;
+}
+
+/* ---------- Toast ---------- */
+let toastTimeout;
+function mostrarToast(mensaje){
+  const toast = document.getElementById("toast");
+  toast.textContent = mensaje;
+  toast.classList.remove("oculto");
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.add("oculto"), 4500);
+}
+
+renderizarCatalogo();
+</script>
+
+</body>
+</html>
